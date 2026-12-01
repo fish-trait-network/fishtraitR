@@ -11,7 +11,6 @@ Authors@R: c(
     )
 Description: Download imputed trait data sets reposted on Zenodo,
     as Distribution stage of the fish-trait-network
-License: GPL-3
 Depends:
     R (>= 4.1.0)
 Imports:
