@@ -107,7 +107,7 @@ function( K,
 
   # return intrinsic rate of population increase r and generation GT
   r_numbers = log( Re(eigen(LeslieM_numbers,only.values=TRUE)$values[1]) )
-  generation_time = weighted.mean( x=age_vec, w=n0_a * SB_a )
+  generation_time = weighted.mean( x = age_vec, w = n0_a * SB_a )
   out = c(
     intrinsic_growth_rate = unname(r_numbers),
     generation_time = unname(generation_time),

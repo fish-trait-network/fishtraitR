@@ -42,7 +42,7 @@ get_trait_names <- function(record_id = "latest") {
 #' @importFrom jsonlite fromJSON
 #' @importFrom tools R_user_dir
 #' @importFrom utils askYesNo download.file unzip
-#' @importFrom stats weighted.mean
+#' @importFrom stats plogis weighted.mean
 #' @importFrom mvtnorm rmvnorm
 #' @importFrom graphics hist
 #'
@@ -97,8 +97,6 @@ function( taxon,
 #' @param variables which traits to plot
 #' @param y not used
 #' @param ... arguments passed to \code{plot.predict_phylosem}
-#'
-#' @importFrom stats plogis
 #'
 #' @examples
 #' # Get traits for selected species

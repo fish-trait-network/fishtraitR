@@ -30,7 +30,7 @@ function( record_id = "latest",
 
   if (identical(record_id, "latest")) record_id <- latest_record_id()
   key <- as.character(record_id)
-  persistent <- file.path(tools::R_user_dir("ftn-distribution", "cache"),
+  persistent <- file.path(tools::R_user_dir("fishtraitR", "cache"),
                           paste0("zenodo_", key))
 
   # 1. Reuse an existing copy (persistent first, then this session's tempdir)
