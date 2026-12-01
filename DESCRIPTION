@@ -21,6 +21,7 @@ Imports:
     utils,
     stats,
     graphics,
+    rmarkdown,
     mvtnorm,
 Suggests:
     knitr,
