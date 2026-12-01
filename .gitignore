@@ -3,4 +3,3 @@ docs
 *.tar.gz
 vignettes/*.html
 vignettes/*.pdf
-vignettes/*.Rmd

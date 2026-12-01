@@ -1,6 +1,7 @@
 Type: Package
 Package: fishtraitR
-Title: Access imputed traits for fishes
+Title: Access imputed traits (and associated uncertainty)
+  for fishes, using estimates from the fish-trait-network. 
 Version: 0.0.1.9000
 Date: 2026-10-23
 Authors@R: c(
@@ -32,6 +33,7 @@ VignetteBuilder:
 Config/testthat/edition: 3
 Config/testthat/parallel: true
 Encoding: UTF-8
+License: GPL-3
 LazyData: true
 LazyDataCompression: xz
 Roxygen: list(markdown = TRUE)
