@@ -42,7 +42,7 @@
 #' pred_zi = mapply(
 #'   FUN = get_r,
 #'   K = exp(traits_i[,'log(growth_coefficient)']),
-#'   Winf = exp(traits_i[,'log(growth_coefficient)']),
+#'   Winf = exp(traits_i[,'log(weight_infinity)']),
 #'   a_mat = exp(traits_i[,'log(age_maturity)']),
 #'   CR = 1 + exp(traits_i[,'phi']),
 #'   M = exp(traits_i[,'log(natural_mortality)'])
