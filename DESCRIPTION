@@ -25,6 +25,7 @@ Imports:
 Suggests:
     knitr,
     rmarkdown,
+    ggplot2,
     phylosem (>= 1.1.4.9000)
 Remotes:
     James-Thorson-NOAA/phylosem@dev
