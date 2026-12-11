@@ -29,5 +29,6 @@ reference:
     Calculate derived quantities.
   contents:
   - get_r
+  - convert_M
 
 

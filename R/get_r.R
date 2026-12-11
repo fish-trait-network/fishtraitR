@@ -25,7 +25,7 @@
 #' # Extract growth rate
 #' get_r(
 #'   K = exp(traits$est['log(growth_coefficient)',1]),
-#'   Winf = exp(traits$est['log(growth_coefficient)',1]),
+#'   Winf = exp(traits$est['log(weight_infinity)',1]),
 #'   a_mat = exp(traits$est['log(age_maturity)',1]),
 #'   CR = 1 + exp(traits$est['phi',1]),
 #'   M = exp(traits$est['log(natural_mortality)',1])
