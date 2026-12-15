@@ -2,8 +2,8 @@ Type: Package
 Package: fishtraitR
 Title: Access imputed traits (and associated uncertainty)
   for fishes, using estimates from the fish-trait-network. 
-Version: 0.0.1.9000
-Date: 2026-10-23
+Version: 0.0.1.9001
+Date: 2026-12-15
 Authors@R: c(
     person(c("James", "T."), "Thorson", , "James.Thorson@noaa.gov", 
 	   role = c("aut", "cre"),
