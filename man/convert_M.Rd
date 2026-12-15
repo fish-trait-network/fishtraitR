@@ -20,6 +20,8 @@ Gislason et al. 2010 (\doi{10.1111/j.1467-2979.2009.00350.x})
 estimates a slope of -1.61 so that is the default here.}
 
 \item{t0}{Implied age with zero length}
+
+\item{ages}{... TODO: describe}
 }
 \description{
 Comparative analysis often estimates a natural mortality rate that is constant
@@ -27,6 +29,7 @@ across ages.  However, other studies have estimated a decline in natural
 mortality rate with animal length.
 }
 \examples{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 # Get traits for selected species
 download_traits()
 traits = get_traits( "Micromesistius poutassou" )
@@ -79,4 +82,5 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
     geom_line(aes(y = med)) +
     labs(x = "age", y = "Natural mortality rate")
 }
+\dontshow{\}) # examplesIf}
 }
