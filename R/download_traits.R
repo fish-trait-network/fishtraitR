@@ -4,21 +4,25 @@
 #' @description List all versions of the trait database on Zenodo
 #'
 #' @param any_id Zenodo ID of any version of the record
+#' @param min_version Minimum version (versions < 0.0.2 do not have
+#'   trait_names.txt)
 #'
 #' @return data.frame with record_id, version, publication_date, doi
 #'
 #' @export
-list_trait_versions <- function(any_id = "23590966") {
+list_trait_versions <- function(any_id = "23590966",
+                                min_version = "0.0.2") {
   old <- options(timeout = max(300, getOption("timeout")))
   on.exit(options(old), add = TRUE)
   hits <- jsonlite::fromJSON(
     paste0("https://zenodo.org/api/records/", any_id,
            "/versions?size=25"))$hits$hits
-  data.frame(record_id = as.character(hits$id),
-             version = hits$metadata$version,
-             publication_date = hits$metadata$publication_date,
-             doi = hits$doi,
-             latest = hits$id == max(hits$id))
+  tab <- data.frame(record_id = as.character(hits$id),
+          version = hits$metadata$version,
+          publication_date = hits$metadata$publication_date,
+          doi = hits$doi,
+          latest = hits$id == max(hits$id))
+  tab[package_version(tab$version) >= package_version(min_version), ]
 }
 
 
