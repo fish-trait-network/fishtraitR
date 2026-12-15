@@ -1,6 +1,6 @@
 
 
-get_dataset <- function(record_id = "23590966", ...) {
+get_dataset <- function(record_id = "latest", ...) {
   key <- paste0("ds_", record_id)
   ds <- .traits_env[[key]]
   if (is.null(ds)) {
