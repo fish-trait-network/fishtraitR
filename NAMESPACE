@@ -5,6 +5,7 @@ export(convert_M)
 export(download_traits)
 export(get_r)
 export(get_traits)
+export(list_trait_versions)
 importFrom(arrow,open_dataset)
 importFrom(dplyr,
   collect,

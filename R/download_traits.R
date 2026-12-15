@@ -3,15 +3,38 @@
 .traits_env <- new.env(parent = emptyenv())
 
 latest_record_id <- function(any_id = "23590966") {
-  key <- paste0("latest_", any_id)
-  id <- .traits_env[[key]]
-  if (is.null(id)) {
-    rec <- jsonlite::fromJSON(
-      paste0("https://zenodo.org/api/records/", any_id, "/versions/latest"))
-    id <- as.character(rec$id)
-    .traits_env[[key]] <- id
-  }
-  id
+        key <- paste0("latest_", any_id)
+        id <- .traits_env[[key]]
+        if (is.null(id)) {
+                rec <- jsonlite::fromJSON(
+                        paste0("https://zenodo.org/api/records/", any_id, "/versions/latest"))
+                id <- as.character(rec$id)
+                .traits_env[[key]] <- id
+        }
+        id
+}
+
+#' @title List available releases of trait predictions
+#'
+#' @description List all versions of the trait database on Zenodo
+#'
+#' @param any_id Zenodo ID of any version of the record
+#'
+#' @return data.frame with record_id, version, publication_date, doi
+#'
+#' @export
+list_trait_versions <- function(any_id = "23590966") {
+  old <- options(timeout = max(300, getOption("timeout")))
+  on.exit(options(old), add = TRUE)
+  hits <- jsonlite::fromJSON(
+                paste0("https://zenodo.org/api/records/", any_id,
+                       "/versions?size=25"))$hits$hits
+        data.frame(
+                record_id = as.character(hits$id),
+                version = hits$metadata$version,
+                publication_date = hits$metadata$publication_date,
+                doi = hits$doi,
+                latest = hits$id == max(hits$id))
 }
 
 #' @title Download a release of trait predictions
