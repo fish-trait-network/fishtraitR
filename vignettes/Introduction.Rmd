@@ -12,11 +12,13 @@ bibliography: 'fishtraitR.bib'
 ---
 
 ```{r, include = FALSE}
+zenodo_ok <- !inherits(try(curlGetHeaders("https://zenodo.org/api/records/23590966",
+                                          timeout = 10), silent = TRUE), "try-error")
 have_packages = TRUE
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
-  eval = have_packages  # https://r-pkgs.org/vignettes.html#sec-vignettes-eval-option
+  eval = zenodo_ok # have_packages  # https://r-pkgs.org/vignettes.html#sec-vignettes-eval-option
 )
 fig_width = 5
 fig_height = 5

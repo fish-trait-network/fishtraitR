@@ -1,20 +1,4 @@
 
-# Necessary to declare here
-.traits_env <- new.env(parent = emptyenv())
-
-latest_record_id <- function(any_id = "23590966") {
-        key <- paste0("latest_", any_id)
-        id <- .traits_env[[key]]
-        if (is.null(id)) {
-                rec <- jsonlite::fromJSON(
-                        paste0("https://zenodo.org/api/records/", any_id, "/versions/latest"))
-                id <- as.character(rec$id)
-                .traits_env[[key]] <- id
-        }
-        id
-}
-
-
 #' @title List available releases of trait predictions
 #'
 #' @description List all versions of the trait database on Zenodo
@@ -25,29 +9,36 @@ latest_record_id <- function(any_id = "23590966") {
 #'
 #' @export
 list_trait_versions <- function(any_id = "23590966") {
-        old <- options(timeout = max(300, getOption("timeout")))
-        on.exit(options(old), add = TRUE)
-        hits <- jsonlite::fromJSON(
-                paste0(
-                        "https://zenodo.org/api/records/", any_id,
-                        "/versions?size=25"
-                )
-        )$hits$hits
-        data.frame(
-                record_id = as.character(hits$id),
-                version = hits$metadata$version,
-                publication_date = hits$metadata$publication_date,
-                doi = hits$doi,
-                latest = hits$id == max(hits$id)
-        )
+  old <- options(timeout = max(300, getOption("timeout")))
+  on.exit(options(old), add = TRUE)
+  hits <- jsonlite::fromJSON(
+    paste0("https://zenodo.org/api/records/", any_id,
+           "/versions?size=25"))$hits$hits
+  data.frame(record_id = as.character(hits$id),
+             version = hits$metadata$version,
+             publication_date = hits$metadata$publication_date,
+             doi = hits$doi,
+             latest = hits$id == max(hits$id))
+}
+
+
+# Necessary to declare here
+.traits_env <- new.env(parent = emptyenv())
+
+latest_record_id <- function(any_id = "23590966") {
+  key <- paste0("latest_", any_id)
+  id <- .traits_env[[key]]
+  if (is.null(id)) {
+    id <- list_trait_versions(any_id)$record_id[1]
+    .traits_env[[key]] <- id
+  }
+  id
 }
 
 
 cache_dir <- function() {
-  getOption(
-          "fishtraitR.cache_dir",
-          tools::R_user_dir("ftn-distribution", "cache")
-  )
+  getOption("fishtraitR.cache_dir",
+          tools::R_user_dir("ftn-distribution", "cache"))
 }
 
 
@@ -67,11 +58,10 @@ cache_dir <- function() {
 #'   interactive prompt.
 #'
 #' @export
-download_traits <-
-function( record_id = "latest",
-          force = FALSE,
-         quiet = FALSE,
-         cache = getOption("fishtraitR.cache", NA)) {
+download_traits <- function( record_id = "latest",
+                            force = FALSE,
+                            quiet = FALSE,
+                            cache = getOption("fishtraitR.cache", NA)) {
 
   if (identical(record_id, "latest")) record_id <- latest_record_id()
   key <- as.character(record_id)

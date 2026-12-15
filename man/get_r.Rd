@@ -43,6 +43,7 @@ Calculate intrinsic growth rate for fishes using
 size, growth, maturity, and juvenile density-dependence traits
 }
 \examples{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 # Get traits for selected species
 download_traits()
 traits = get_traits( "Lutjanus campechanus" )
@@ -73,5 +74,5 @@ pred_zi = mapply(
   M = exp(traits_i[,'log(natural_mortality)'])
 )
 hist(pred_zi['intrinsic_growth_rate',])
-
+\dontshow{\}) # examplesIf}
 }

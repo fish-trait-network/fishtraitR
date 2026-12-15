@@ -17,7 +17,7 @@
 #'   growth function assumes \code{d = 2/3})
 #' @param a_max maximum age for computing life table
 #'
-#' @examples
+#' @examplesIf interactive()
 #' # Get traits for selected species
 #' download_traits()
 #' traits = get_traits( "Lutjanus campechanus" )

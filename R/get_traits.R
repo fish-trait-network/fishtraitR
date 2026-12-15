@@ -15,17 +15,19 @@ get_dataset <- function(record_id = "latest", ...) {
 }
 
 get_trait_names <- function(record_id = "latest") {
-  key <- paste0("names_", record_id)
-  nm <- .traits_env[[key]]
-  if (is.null(nm)) {
-    dir <- download_traits(record_id)
-    f <- list.files(dir, pattern = "trait_names\\.txt$",
-                    recursive = TRUE, full.names = TRUE)
-    if (length(f) == 0) stop("trait_names.txt not found in ", dir)
-    nm <- readLines(f[1])
-    .traits_env[[key]] <- nm
-  }
-  nm
+        key <- paste0("names_", record_id)
+        nm <- .traits_env[[key]]
+        if (is.null(nm)) {
+                dir <- download_traits(record_id)
+                f <- list.files(dir,
+                        pattern = "trait_names\\.txt$",
+                        recursive = TRUE, full.names = TRUE
+                )
+                if (length(f) == 0) stop("trait_names.txt not found in ", dir)
+                nm <- readLines(f[1])
+                .traits_env[[key]] <- nm
+        }
+        nm
 }
 
 #' @title Get predicted traits and covariances
@@ -46,48 +48,47 @@ get_trait_names <- function(record_id = "latest") {
 #' @importFrom mvtnorm rmvnorm
 #' @importFrom graphics hist
 #'
-#' @examples
+#' @examplesIf interactive()
 #' # Get traits for selected species
 #' download_traits()
-#' traits = get_traits( c("Gadus morhua", "Gadus chalcogrammus") )
+#' traits = get_traits(c("Gadus morhua", "Gadus chalcogrammus"))
 #'
 #' @export
 get_traits <-
-function( taxon,
-          record_id = "latest") {
+        function(taxon,
+                 record_id = "latest") {
+                do_one = function(taxon_name) {
+                        ds <- get_dataset(record_id)
 
-  do_one = function( taxon_name ){
-    ds <- get_dataset(record_id)
+                        res <- ds |>
+                                dplyr::filter(taxon == !!taxon_name) |>
+                                dplyr::collect()
+                        nm <- get_trait_names(record_id)
 
-    res <- ds |>
-      dplyr::filter(taxon == !!taxon_name) |>
-      dplyr::collect()
-    nm  <- get_trait_names(record_id)
+                        if (nrow(res) == 0) stop("Taxon not found: ", taxon_name)
 
-    if (nrow(res) == 0) stop("Taxon not found: ", taxon_name)
+                        est <- res$mu[[1]]
+                        names(est) <- nm
+                        p <- length(est)
 
-    est <- res$mu[[1]]
-    names(est) <- nm
-    p <- length(est)
-
-    #cov = matrix( res$Vlt_vz[[1]], p, p)
-    lt <- lower.tri(diag(p), diag = TRUE)
-    S <- matrix(0, p, p)
-    S[lt] <- res$Vlt_vz[[1]]
-    cov <- S + t(S) - diag(diag(S))
-    dimnames(cov) <- list(nm, nm)
-    list( est = est, cov = cov )
-  }
-  all = lapply( taxon, do_one )
-  est = sapply( all, \(x)x$est )
-  cov = sapply( all, \(x)x$cov )
-  cov = array( cov, dim = c(nrow(est), nrow(est), ncol(est)) )
-  dimnames(est) = list( names(all[[1]]$est), taxon )
-  dimnames(cov) = list( names(all[[1]]$est), names(all[[1]]$est), taxon )
-  out = list( est = est, cov = cov )
-  class(out) = "get_traits"
-  return(out)
-}
+                        # cov = matrix( res$Vlt_vz[[1]], p, p)
+                        lt <- lower.tri(diag(p), diag = TRUE)
+                        S <- matrix(0, p, p)
+                        S[lt] <- res$Vlt_vz[[1]]
+                        cov <- S + t(S) - diag(diag(S))
+                        dimnames(cov) <- list(nm, nm)
+                        list(est = est, cov = cov)
+                }
+                all = lapply(taxon, do_one)
+                est = sapply(all, \(x)x$est)
+                cov = sapply(all, \(x)x$cov)
+                cov = array(cov, dim = c(nrow(est), nrow(est), ncol(est)))
+                dimnames(est) = list(names(all[[1]]$est), taxon)
+                dimnames(cov) = list(names(all[[1]]$est), names(all[[1]]$est), taxon)
+                out = list(est = est, cov = cov)
+                class(out) = "get_traits"
+                return(out)
+        }
 
 #' @title Plot predicted traits and covariances
 #'
@@ -98,7 +99,7 @@ function( taxon,
 #' @param y not used
 #' @param ... arguments passed to \code{plot.predict_phylosem}
 #'
-#' @examples
+#' @examplesIf interactive()
 #' # Get traits for selected species
 #' download_traits()
 #' traits = get_traits( c("Gadus morhua", "Gadus chalcogrammus") )

@@ -16,8 +16,9 @@ Extract values and predictive covariance from trait imputation
 for fishes, as stage-3 of the fish-trait-network
 }
 \examples{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 # Get traits for selected species
 download_traits()
-traits = get_traits( c("Gadus morhua", "Gadus chalcogrammus") )
-
+traits = get_traits(c("Gadus morhua", "Gadus chalcogrammus"))
+\dontshow{\}) # examplesIf}
 }
