@@ -4,7 +4,12 @@
 \alias{download_traits}
 \title{Download a release of trait predictions}
 \usage{
-download_traits(record_id = "latest", force = FALSE, quiet = FALSE)
+download_traits(
+  record_id = "latest",
+  force = FALSE,
+  quiet = FALSE,
+  cache = getOption("fishtraitR.cache", NA)
+)
 }
 \arguments{
 \item{record_id}{Zenodo ID to access}
@@ -12,7 +17,16 @@ download_traits(record_id = "latest", force = FALSE, quiet = FALSE)
 \item{force}{whether to force an update to cache}
 
 \item{quiet}{whether to silence terminal output}
+
+\item{cache}{\code{TRUE} keep the download in a persistent user cache, \code{FALSE} use
+a temporary folder, \code{NA} ask (interactive sessions only). Defaults to
+\code{getOption("fishtraitR.cache", NA)}.}
 }
 \description{
 Download a numbered release of predicted traits from Zenodo
+}
+\details{
+Set \code{options(fishtraitR.cache = TRUE)} to always keep downloads in a
+persistent cache (\code{FALSE}: always use a temporary folder) and skip the
+interactive prompt.
 }

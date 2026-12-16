@@ -1,4 +1,31 @@
 
+#' @title List available releases of trait predictions
+#'
+#' @description List all versions of the trait database on Zenodo
+#'
+#' @param any_id Zenodo ID of any version of the record
+#' @param min_version Minimum version (versions < 0.0.2 do not have
+#'   trait_names.txt)
+#'
+#' @return data.frame with record_id, version, publication_date, doi
+#'
+#' @export
+list_trait_versions <- function(any_id = "23590966",
+                                min_version = "0.0.2") {
+  old <- options(timeout = max(300, getOption("timeout")))
+  on.exit(options(old), add = TRUE)
+  hits <- jsonlite::fromJSON(
+    paste0("https://zenodo.org/api/records/", any_id,
+           "/versions?size=25"))$hits$hits
+  tab <- data.frame(record_id = as.character(hits$id),
+          version = hits$metadata$version,
+          publication_date = hits$metadata$publication_date,
+          doi = hits$doi,
+          latest = hits$id == max(hits$id))
+  tab[package_version(tab$version) >= package_version(min_version), ]
+}
+
+
 # Necessary to declare here
 .traits_env <- new.env(parent = emptyenv())
 
@@ -6,13 +33,18 @@ latest_record_id <- function(any_id = "23590966") {
   key <- paste0("latest_", any_id)
   id <- .traits_env[[key]]
   if (is.null(id)) {
-    rec <- jsonlite::fromJSON(
-      paste0("https://zenodo.org/api/records/", any_id, "/versions/latest"))
-    id <- as.character(rec$id)
+    id <- list_trait_versions(any_id)$record_id[1]
     .traits_env[[key]] <- id
   }
   id
 }
+
+
+cache_dir <- function() {
+  getOption("fishtraitR.cache_dir",
+          tools::R_user_dir("ftn-distribution", "cache"))
+}
+
 
 #' @title Download a release of trait predictions
 #'
@@ -21,17 +53,23 @@ latest_record_id <- function(any_id = "23590966") {
 #' @param record_id Zenodo ID to access
 #' @param force whether to force an update to cache
 #' @param quiet whether to silence terminal output
+#' @param cache `TRUE` keep the download in a persistent user cache, `FALSE` use
+#'   a temporary folder, `NA` ask (interactive sessions only). Defaults to
+#'   `getOption("fishtraitR.cache", NA)`.
+#'
+#' @details Set `options(fishtraitR.cache = TRUE)` to always keep downloads in a
+#'   persistent cache (`FALSE`: always use a temporary folder) and skip the
+#'   interactive prompt.
 #'
 #' @export
-download_traits <-
-function( record_id = "latest",
-          force = FALSE,
-          quiet = FALSE) {
+download_traits <- function( record_id = "latest",
+                            force = FALSE,
+                            quiet = FALSE,
+                            cache = getOption("fishtraitR.cache", NA)) {
 
   if (identical(record_id, "latest")) record_id <- latest_record_id()
   key <- as.character(record_id)
-  persistent <- file.path(tools::R_user_dir("fishtraitR", "cache"),
-                          paste0("zenodo_", key))
+  persistent <- file.path(cache_dir(), paste0("zenodo_", key))
 
   # 1. Reuse an existing copy (persistent first, then this session's tempdir)
   if (!force) {
@@ -41,14 +79,12 @@ function( record_id = "latest",
   }
 
   # 2. Decide where to store it: TRUE/FALSE via argument or option, otherwise ask
-  if (interactive()) {
-    cache <- isTRUE(utils::askYesNo(
+  if (is.na(cache)) {
+    cache <- interactive() && isTRUE(utils::askYesNo(
       paste0("Cache the traits data in\n  ", persistent,
              "\nso it is not re-downloaded in future sessions?\n",
              "(No = use a temporary folder deleted when R closes)"),
       default = FALSE))
-  } else {
-    cache <- FALSE
   }
   target <- if (isTRUE(cache)) persistent else tempfile("traits_")
 

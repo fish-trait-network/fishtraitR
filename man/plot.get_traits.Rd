@@ -19,6 +19,7 @@
 Plot extracted traits
 }
 \examples{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 # Get traits for selected species
 download_traits()
 traits = get_traits( c("Gadus morhua", "Gadus chalcogrammus") )
@@ -28,4 +29,5 @@ plot( traits, variables = "phi" )
 
 # Plot pair of traits
 plot( traits, variables = c("log(natural_mortality)", "log(growth_coefficient)") )
+\dontshow{\}) # examplesIf}
 }

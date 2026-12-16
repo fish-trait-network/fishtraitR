@@ -15,8 +15,9 @@
 #'        with a change in log-individual length.
 #'        Gislason et al. 2010 (\doi{10.1111/j.1467-2979.2009.00350.x})
 #'        estimates a slope of -1.61 so that is the default here.
+#' @param ages ... TODO: describe
 #'
-#' @examples
+#' @examplesIf interactive()
 #' # Get traits for selected species
 #' download_traits()
 #' traits = get_traits( "Micromesistius poutassou" )

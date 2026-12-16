@@ -1,16 +1,16 @@
 Type: Package
 Package: fishtraitR
-Title: Access imputed traits (and associated uncertainty)
-  for fishes, using estimates from the fish-trait-network. 
-Version: 0.0.1.9000
-Date: 2026-10-23
+Title: Access imputed traits (and associated uncertainty) for fishes,
+    using estimates from the fish-trait-network
+Version: 0.0.1.9001
+Date: 2026-12-15
 Authors@R: c(
     person(c("James", "T."), "Thorson", , "James.Thorson@noaa.gov", 
 	   role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-7415-1010")) 
     )
-Description: Download imputed trait data sets reposted on Zenodo,
-    as Distribution stage of the fish-trait-network
+Description: Download imputed trait data sets posted on Zenodo,
+    as the Distribution stage of the fish-trait-network.
 Depends:
     R (>= 4.1.0)
 Imports:
@@ -21,7 +21,7 @@ Imports:
     utils,
     stats,
     graphics,
-    mvtnorm,
+    mvtnorm
 Suggests:
     knitr,
     rmarkdown,
@@ -35,8 +35,6 @@ Config/testthat/edition: 3
 Config/testthat/parallel: true
 Encoding: UTF-8
 License: GPL-3
-LazyData: true
-LazyDataCompression: xz
 Roxygen: list(markdown = TRUE)
 URL: https://fish-trait-network.github.io/fishtraitR/,
     https://github.com/fish-trait-network/fishtraitR
