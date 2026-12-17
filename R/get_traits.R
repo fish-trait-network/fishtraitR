@@ -172,12 +172,15 @@ function( x,
 #' newdata['log(age_max)'] = log(18)
 #'
 #' # Run update
-#' update(
+#' updated_traits = update(
 #'   traits,
 #'   newdata = newdata,
 #'   fraction_measurement_variance = 0.1
 #' )
-#'
+#' cbind(
+#'   original = traits$est,
+#'   updated = updated_traits$est
+#' )
 #' @method update get_traits
 #' @export
 update.get_traits <-
