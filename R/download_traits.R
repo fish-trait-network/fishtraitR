@@ -62,10 +62,11 @@ cache_dir <- function() {
 #'   interactive prompt.
 #'
 #' @export
-download_traits <- function( record_id = "latest",
-                            force = FALSE,
-                            quiet = FALSE,
-                            cache = getOption("fishtraitR.cache", NA)) {
+download_traits <-
+function( record_id = "latest",
+          force = FALSE,
+          quiet = FALSE,
+          cache = getOption("fishtraitR.cache", NA)) {
 
   if (identical(record_id, "latest")) record_id <- latest_record_id()
   key <- as.character(record_id)

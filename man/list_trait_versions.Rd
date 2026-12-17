@@ -4,10 +4,13 @@
 \alias{list_trait_versions}
 \title{List available releases of trait predictions}
 \usage{
-list_trait_versions(any_id = "23590966")
+list_trait_versions(any_id = "23590966", min_version = "0.0.2")
 }
 \arguments{
 \item{any_id}{Zenodo ID of any version of the record}
+
+\item{min_version}{Minimum version (versions < 0.0.2 do not have
+trait_names.txt)}
 }
 \value{
 data.frame with record_id, version, publication_date, doi

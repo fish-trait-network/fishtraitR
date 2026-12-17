@@ -30,6 +30,23 @@ get_trait_names <- function(record_id = "latest") {
         nm
 }
 
+get_measurement_variance <-
+function(record_id = "latest") {
+        key <- paste0("measurement_variance_", record_id)
+        measurement_variance <- .traits_env[[key]]
+        if (is.null(measurement_variance)) {
+                dir <- download_traits(record_id)
+                f <- list.files(dir,
+                        pattern = "trait_measurement_variance\\.txt$",
+                        recursive = TRUE, full.names = TRUE
+                )
+                if (length(f) == 0) stop("trait_measurement_variance.txt not found in ", dir)
+                measurement_variance <- as.numeric(readLines(f[1]))
+                .traits_env[[key]] <- measurement_variance
+        }
+        measurement_variance
+}
+
 #' @title Get predicted traits and covariances
 #'
 #' @description Extract values and predictive covariance from trait imputation
@@ -47,6 +64,7 @@ get_trait_names <- function(record_id = "latest") {
 #' @importFrom stats plogis weighted.mean
 #' @importFrom mvtnorm rmvnorm
 #' @importFrom graphics hist
+#' @importFrom checkmate assertDataFrame assertNames
 #'
 #' @examplesIf interactive()
 #' # Get traits for selected species
@@ -55,40 +73,41 @@ get_trait_names <- function(record_id = "latest") {
 #'
 #' @export
 get_traits <-
-        function(taxon,
-                 record_id = "latest") {
-                do_one = function(taxon_name) {
-                        ds <- get_dataset(record_id)
+function( taxon,
+          record_id = "latest") {
 
-                        res <- ds |>
-                                dplyr::filter(taxon == !!taxon_name) |>
-                                dplyr::collect()
-                        nm <- get_trait_names(record_id)
+        do_one = function(taxon_name) {
+                ds <- get_dataset(record_id)
 
-                        if (nrow(res) == 0) stop("Taxon not found: ", taxon_name)
+                res <- ds |>
+                        dplyr::filter(taxon == !!taxon_name) |>
+                        dplyr::collect()
+                nm <- get_trait_names(record_id)
 
-                        est <- res$mu[[1]]
-                        names(est) <- nm
-                        p <- length(est)
+                if (nrow(res) == 0) stop("Taxon not found: ", taxon_name)
 
-                        # cov = matrix( res$Vlt_vz[[1]], p, p)
-                        lt <- lower.tri(diag(p), diag = TRUE)
-                        S <- matrix(0, p, p)
-                        S[lt] <- res$Vlt_vz[[1]]
-                        cov <- S + t(S) - diag(diag(S))
-                        dimnames(cov) <- list(nm, nm)
-                        list(est = est, cov = cov)
-                }
-                all = lapply(taxon, do_one)
-                est = sapply(all, \(x)x$est)
-                cov = sapply(all, \(x)x$cov)
-                cov = array(cov, dim = c(nrow(est), nrow(est), ncol(est)))
-                dimnames(est) = list(names(all[[1]]$est), taxon)
-                dimnames(cov) = list(names(all[[1]]$est), names(all[[1]]$est), taxon)
-                out = list(est = est, cov = cov)
-                class(out) = "get_traits"
-                return(out)
+                est <- res$mu[[1]]
+                names(est) <- nm
+                p <- length(est)
+
+                # cov = matrix( res$Vlt_vz[[1]], p, p)
+                lt <- lower.tri(diag(p), diag = TRUE)
+                S <- matrix(0, p, p)
+                S[lt] <- res$Vlt_vz[[1]]
+                cov <- S + t(S) - diag(diag(S))
+                dimnames(cov) <- list(nm, nm)
+                list(est = est, cov = cov)
         }
+        all = lapply(taxon, do_one)
+        est = sapply(all, \(x)x$est)
+        cov = sapply(all, \(x)x$cov)
+        cov = array(cov, dim = c(nrow(est), nrow(est), ncol(est)))
+        dimnames(est) = list(names(all[[1]]$est), taxon)
+        dimnames(cov) = list(names(all[[1]]$est), names(all[[1]]$est), taxon)
+        out = list(est = est, cov = cov)
+        class(out) = "get_traits"
+        return(out)
+}
 
 #' @title Plot predicted traits and covariances
 #'
@@ -123,3 +142,95 @@ function( x,
   plot(x, variables = variables, ...)
 
 }
+
+#' @title update predictions given new data
+#'
+#' @description
+#' See \code{phylosem:::update.phylosem} for details
+#'
+#' @param object output from \link{get_traits} for a single taxon
+#' @param newdata data frame of new data with same columns as original \code{data}
+#' @param fraction_measurement_variance What fraction of the measurement error variance
+#'        is due to uncertainty in \code{newdata} vs. variation among stocks.
+#'        \code{fraction_measurement_variance = 1} weights newdata equally to the original
+#'        data using when estimating traits across species, whereas \code{fraction_measurement_variance = 0}
+#'        specifies that newdata are known exactly.
+#' @param tol tolerance used internally for calculations involving
+#'   \code{family = fixed()}.  Any small value should give essentially identical results
+#' @param ... Not used
+#'
+#' @examples
+#' # Download predictive distribution
+#' traits = get_traits( "Micromesistius poutassou" )
+#'
+#' # Hypothetical data-frame of new measurements
+#' newdata = matrix(NA * traits$est[,1], nrow = 1)
+#' newdata = setNames(
+#'   data.frame(newdata),
+#'   names(traits$est[,1])
+#' )
+#' newdata['log(age_max)'] = log(18)
+#'
+#' # Run update
+#' update(
+#'   traits,
+#'   newdata = newdata,
+#'   fraction_measurement_variance = 0.1
+#' )
+#'
+#' @method update get_traits
+#' @export
+update.get_traits <-
+function( object,
+          newdata,
+          fraction_measurement_variance = 1,
+          tol = sqrt(.Machine$double.eps),
+          ... ){
+
+  # Drop rows with no data
+  newdata = newdata[ rowSums(!is.na(newdata))>0, , drop = FALSE ]
+  measurement_variance = get_measurement_variance()
+
+  # Check for input errors
+  assertDataFrame(newdata)
+  assertNames( names(newdata), identical.to = names(object$est) )
+  if(ncol(object$est)>1) stop("only update traits for a single taxon at a time")
+
+  # Prior mean given model
+  mu_j = object$est[,1]
+  # Prior variance given model
+  V_jj = object$cov[,,1]
+  # Measurement variance given model
+  I_jj = diag(length(mu_j))
+  S_jj = diag( tol + fraction_measurement_variance * measurement_variance )
+
+  # Start cumulative sum of prediction and precision
+  Qpost = solve(V_jj)
+  mupost = Qpost %*% mu_j
+  # Loop through rows of data
+  for(zi in seq_len(nrow(newdata))){
+    y_j = as.numeric(newdata[zi,])
+    include_j = which(!is.na(y_j))
+    # Projection from data to available data
+    Pz = I_jj[include_j,,drop=FALSE]
+    # Precision for available data
+    Qz = t(Pz) %*% solve(Pz %*% S_jj %*% t(Pz)) %*% Pz
+    # Cumulative sum of precision
+    Qpost = Qpost + Qz
+    # Cumulative sum of weighted predictions
+    mupost = mupost + Qz %*% ifelse( is.na(y_j), 0, y_j )
+  }
+  # Denominator for weighted sum of predictions
+  mupost = solve(Qpost) %*% mupost
+
+  # Back correct for tolerance
+  Vpost = solve(Qpost)
+  Vpost = ifelse( Vpost < tol, 0, Vpost )
+
+  out = list(
+    est = mupost[,1],
+    cov = Vpost
+  )
+  return(out)
+}
+

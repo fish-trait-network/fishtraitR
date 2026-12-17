@@ -10,12 +10,14 @@ fit = readRDS( file.path(save_dir, "2026-11-12", "fit.RDS") )
 # TEST
 #######################
 
-remotes::install_github("fish-trait-network/fishtraitR")
+#devtools::install_local( R'(C:\Users\jtuth\Documents\GitHub\fish-trait-network\fishtraitR)' )
+#remotes::install_github("fish-trait-network/fishtraitR")
 library(fishtraitR)
-
-Genus_species = "Micromesistius poutassou"
 download_traits()
-traits = get_traits( Genus_species )   # Blue whiting
+
+#Genus_species = "Micromesistius poutassou"  # Blue whiting
+Genus_species = "Cyclopterus lumpus"  # Blue whiting
+traits = get_traits( Genus_species )
 exp(traits$est['log(natural_mortality)',1])
 sqrt(traits$cov['log(natural_mortality)','log(natural_mortality)',1])
 
@@ -25,9 +27,9 @@ fit$data[ which(fit$data_labels == Genus_species), c('log(growth_coefficient)', 
 #
 plot(
   traits,
-  variables = c( 'log(growth_coefficient)', 'log(natural_mortality)' ),
-  data = fit$data,
-  data_labels = fit$data_labels
+  variables = c( 'log(growth_coefficient)', 'log(natural_mortality)' )#,
+  #data = fit$data,
+  #data_labels = fit$data_labels
 )
 
 # Extract growth rate
@@ -57,6 +59,10 @@ pred_zi = mapply(
 )
 hist(pred_zi['intrinsic_growth_rate',])
 
+mean(pred_zi['intrinsic_growth_rate',])
+mean(log(pred_zi['intrinsic_growth_rate',]))
+sd(log(pred_zi['intrinsic_growth_rate',]))
+
 ####################
 # 2023
 ####################
@@ -82,5 +88,7 @@ Taxa = Search_species( Genus = "Cyclopterus",
                        Species = "lumpus")$match_taxonomy
 Predict = Plot_taxa( Taxa,
                      mfrow=c(3,2) )
-sqrt(diag(Predict[[1]][[1]]))
-Predict[[1]][[2]]
+sqrt(diag(Predict[[1]]$Cov_pred))
+Predict[[1]]$Mean_pred
+
+traits$est[,1]

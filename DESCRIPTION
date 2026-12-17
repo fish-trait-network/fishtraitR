@@ -21,7 +21,8 @@ Imports:
     utils,
     stats,
     graphics,
-    mvtnorm
+    mvtnorm,
+    checkmate
 Suggests:
     knitr,
     rmarkdown,
