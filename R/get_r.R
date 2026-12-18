@@ -78,12 +78,15 @@ function( K,
   SB_a = mass_a * maturity_a
 
   # Survival per recruit given no fishing
-  n0_a = rep(0,nages)
-  for(aI in 1:nages){
-    if(aI==1) n0_a[aI] = 1
-    if(aI>=2) n0_a[aI] = n0_a[aI-1]*exp(-M)
-    if(aI==nages) n0_a[aI] = n0_a[aI] / (1-exp(-M))
-  }
+  #n0_a = rep(0,nages)
+  #for(aI in 1:nages){
+  #  if(aI==1) n0_a[aI] = 1
+  #  if(aI>=2) n0_a[aI] = n0_a[aI-1]*exp(-M)
+  #  if(aI==nages) n0_a[aI] = n0_a[aI] / (1-exp(-M))
+  #}
+  S_a = exp(-M * age_vec)          # plain survival
+  n0_a = S_a
+  n0_a[nages] = n0_a[nages] / (1-exp(-M))
 
   # Maximum lifetime spawners per spawner (MLSPS)
   #MLSPS = 1 + MASPS / (1 - exp(-M))
@@ -100,16 +103,43 @@ function( K,
   LeslieM_numbers = matrix(0, nrow=nages, ncol=nages)
   LeslieM_numbers[1,] = Alpha * SB_a # maximum recruits per spawning biomass * unfished spawning biomass per recruit
 
-  # fill rest of Matrix with Survival
-  for(i  in 2:nages){
-    LeslieM_numbers[i,(i-1)] = exp(-M)
+  # OLD WAY:  from FishLife
+  ## fill rest of Matrix with Survival
+  #for(i  in 2:nages){
+  #  LeslieM_numbers[i,(i-1)] = exp(-M)
+  #}
+  #LeslieM_numbers[i,i] = exp(-M)
+  #
+  ## return intrinsic rate of population increase r and generation GT
+  #r_numbers = log( Re(eigen(LeslieM_numbers,only.values=TRUE)$values[1]) )
+
+  # NEW WAY: Sonnet 5.5 on 2026-12-18
+  # Euler-Lotka root finder
+  fec = Alpha * SB_a * S_a
+  euler = function(r){
+    x = exp(-r * (age_vec + 1))
+    # plus group: geometric series of survivors staying in the last class
+    x[nages] = exp(-r * nages) / (1 - exp(-(M + r)))
+    sum(fec * x) - 1
   }
 
-  # return intrinsic rate of population increase r and generation GT
-  r_numbers = log( Re(eigen(LeslieM_numbers,only.values=TRUE)$values[1]) )
+  # euler(r) -> +Inf as r -> -M from above, and is decreasing in r
+  root = uniroot(
+    euler,
+    interval = c(-M + 1e-8, 5),
+    tol = 1e-12,
+    extendInt = "downX"
+  )
+  # Informative error
+  if( root$iter < 0 || !is.finite(root$root) ){
+    stop( "uniroot failed to converge in get_r3: iter = ", root$iter,
+          ", estim.prec = ", root$estim.prec )
+  }
+
+  # Outputs
   generation_time = weighted.mean( x = age_vec, w = n0_a * SB_a )
   out = c(
-    intrinsic_growth_rate = unname(r_numbers),
+    intrinsic_growth_rate = unname(root$root),
     generation_time = unname(generation_time),
     steepness_h = unname(h)
   )

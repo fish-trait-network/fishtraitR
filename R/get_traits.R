@@ -169,9 +169,10 @@ function( x,
 #'   data.frame(newdata),
 #'   names(traits$est[,1])
 #' )
-#' newdata['log(age_max)'] = log(18)
+#' newdata['log(age_max)'] = log(18)   # local records of individuals 18 years old
 #'
 #' # Run update
+#' # assuming 90% of measurement error is within-stock variation
 #' updated_traits = update(
 #'   traits,
 #'   newdata = newdata,
