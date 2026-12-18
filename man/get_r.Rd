@@ -4,22 +4,10 @@
 \alias{get_r}
 \title{Calculate intrinsic growth rate, generation time, and steepness}
 \usage{
-get_r(
-  K,
-  Winf,
-  a_mat,
-  CR,
-  M,
-  t0 = -0.1,
-  a_slope = a_mat/4,
-  d = 2/3,
-  a_max = 100
-)
+get_r(K, a_mat, CR, M, t0 = -0.1, a_slope = a_mat/4, d = 2/3, a_max = 100)
 }
 \arguments{
 \item{K}{von Bertalanffy growth coefficient for length at age}
-
-\item{Winf}{Asymptotic maximum length}
 
 \item{a_mat}{age at maturity (in years)}
 
@@ -49,9 +37,8 @@ download_traits()
 traits = get_traits( "Lutjanus campechanus" )
 
 # Extract growth rate
-get_r(
+derived = get_r(
   K = exp(traits$est['log(growth_coefficient)',1]),
-  Winf = exp(traits$est['log(weight_infinity)',1]),
   a_mat = exp(traits$est['log(age_maturity)',1]),
   CR = 1 + exp(traits$est['phi',1]),
   M = exp(traits$est['log(natural_mortality)',1])
@@ -68,11 +55,33 @@ traits_i = mvtnorm::rmvnorm(
 pred_zi = mapply(
   FUN = get_r,
   K = exp(traits_i[,'log(growth_coefficient)']),
-  Winf = exp(traits_i[,'log(weight_infinity)']),
   a_mat = exp(traits_i[,'log(age_maturity)']),
   CR = 1 + exp(traits_i[,'phi']),
   M = exp(traits_i[,'log(natural_mortality)'])
 )
 hist(pred_zi['intrinsic_growth_rate',])
+
+\dontrun{
+# Delta-method calculation for SD of derived quantities
+library(numDeriv)
+trait_names = c('log(growth_coefficient)', 'log(age_maturity)', 'phi', 'log(natural_mortality)' )
+J = jacobian(
+  function(theta){
+    vec = get_r(
+      K = exp(theta[1]),
+      a_mat = exp(theta[2]),
+      CR = 1 + exp(theta[3]),
+      M = exp(theta[4])
+    )
+    c(vec, "log(r)" = log(vec['intrinsic_growth_rate']))
+  },
+  x = traits$est[trait_names,1]
+)
+V = J \%*\% traits$cov[trait_names,trait_names,1] \%*\% t(J)
+std = setNames( sqrt(diag(V)), c(names(derived), "log(r)"))
+
+# Compare delta method and sample-based SD for log(r)
+c("delta" = unname(std["log(r)"]), "samples" = sd(log(pred_zi['intrinsic_growth_rate',])) )
+}
 \dontshow{\}) # examplesIf}
 }

@@ -27,7 +27,8 @@ Suggests:
     knitr,
     rmarkdown,
     ggplot2,
-    phylosem (>= 1.1.4.9000)
+    phylosem (>= 1.1.4.9000),
+    numDeriv
 Remotes:
     James-Thorson-NOAA/phylosem@dev
 VignetteBuilder: 

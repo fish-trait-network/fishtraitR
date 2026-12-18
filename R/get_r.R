@@ -5,7 +5,6 @@
 #'   size, growth, maturity, and juvenile density-dependence traits
 #'
 #' @param K von Bertalanffy growth coefficient for length at age
-#' @param Winf Asymptotic maximum length
 #' @param a_mat age at maturity (in years)
 #' @param CR Compensation ratio, i.e., \eqn{CR = 1 + MLER} or
 #'   \eqn{CR = 1 + MAER / (1-exp(-M))} where MLER and MAER are maximum lifetime
@@ -23,9 +22,8 @@
 #' traits = get_traits( "Lutjanus campechanus" )
 #'
 #' # Extract growth rate
-#' get_r(
+#' derived = get_r(
 #'   K = exp(traits$est['log(growth_coefficient)',1]),
-#'   Winf = exp(traits$est['log(weight_infinity)',1]),
 #'   a_mat = exp(traits$est['log(age_maturity)',1]),
 #'   CR = 1 + exp(traits$est['phi',1]),
 #'   M = exp(traits$est['log(natural_mortality)',1])
@@ -42,17 +40,37 @@
 #' pred_zi = mapply(
 #'   FUN = get_r,
 #'   K = exp(traits_i[,'log(growth_coefficient)']),
-#'   Winf = exp(traits_i[,'log(weight_infinity)']),
 #'   a_mat = exp(traits_i[,'log(age_maturity)']),
 #'   CR = 1 + exp(traits_i[,'phi']),
 #'   M = exp(traits_i[,'log(natural_mortality)'])
 #' )
 #' hist(pred_zi['intrinsic_growth_rate',])
 #'
+#' \dontrun{
+#' # Delta-method calculation for SD of derived quantities
+#' library(numDeriv)
+#' trait_names = c('log(growth_coefficient)', 'log(age_maturity)', 'phi', 'log(natural_mortality)' )
+#' J = jacobian(
+#'   function(theta){
+#'     vec = get_r(
+#'       K = exp(theta[1]),
+#'       a_mat = exp(theta[2]),
+#'       CR = 1 + exp(theta[3]),
+#'       M = exp(theta[4])
+#'     )
+#'     c(vec, "log(r)" = log(vec['intrinsic_growth_rate']))
+#'   },
+#'   x = traits$est[trait_names,1]
+#' )
+#' V = J %*% traits$cov[trait_names,trait_names,1] %*% t(J)
+#' std = setNames( sqrt(diag(V)), c(names(derived), "log(r)"))
+#'
+#' # Compare delta method and sample-based SD for log(r)
+#' c("delta" = unname(std["log(r)"]), "samples" = sd(log(pred_zi['intrinsic_growth_rate',])) )
+#' }
 #' @export
 get_r <-
 function( K,
-          Winf,
           a_mat,
           CR,
           M,
@@ -65,6 +83,7 @@ function( K,
   # vector of ages
   age_vec = 0:a_max
   nages = length(age_vec)
+  Winf = 1 # Drops out of math below
 
   # Length-at-age
   #length_a = Linf * (1 - exp( -K*(age_vec-t0)))
