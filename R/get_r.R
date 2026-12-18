@@ -160,7 +160,8 @@ function( K,
   out = c(
     intrinsic_growth_rate = unname(root$root),
     generation_time = unname(generation_time),
-    steepness_h = unname(h)
+    steepness_h = unname(h),
+    mature_biomass_per_recruitment = unname(SBPR0)
   )
 
   # Generate Leslie matrix in biomass
